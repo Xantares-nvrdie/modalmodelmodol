@@ -441,6 +441,14 @@ def page_clustering(models):
                     <div style="font-size:28px; font-weight:900; margin:8px 0; font-family:'Space Grotesk',sans-serif;">{kategori}</div>
                     <div style="font-size:13px;">{desc}</div>
                 </div>""", unsafe_allow_html=True)
+                
+            tp_avg_input = np.mean(tp_values)
+            st.markdown(f"""
+            <div style="margin-top:16px; padding:12px 16px; border:3px solid #000; background:#FFF; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px; font-weight:700; letter-spacing:1px;">RATA-RATA TP INPUT ANDA:</span>
+                <span style="font-size:20px; font-weight:900; font-family:'Space Grotesk',sans-serif;">{tp_avg_input:.1f}</span>
+            </div>
+            """, unsafe_allow_html=True)
 
             st.markdown('<div class="brutal-tag" style="margin-top:16px;">VS RATA-RATA CLUSTER</div>', unsafe_allow_html=True)
             fig, ax = plt.subplots(figsize=(8, 3.5))

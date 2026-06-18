@@ -25,9 +25,10 @@ from sklearn.metrics import mean_squared_error, r2_score, silhouette_score
 
 RANDSEED = 42
 MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-def _download_csv(url):
+def _download_csv(url, save_path=None):
     """Download CSV from URL, handling macOS SSL certificate issues."""
     try:
         # Coba dengan certifi dulu jika tersedia
@@ -42,26 +43,41 @@ def _download_csv(url):
     req = urllib.request.Request(url)
     with urllib.request.urlopen(req, context=ctx) as response:
         data = response.read().decode("utf-8")
-    return pd.read_csv(io.StringIO(data))
+        
+    df = pd.read_csv(io.StringIO(data))
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        df.to_csv(save_path, index=False)
+    return df
 
+def load_data(file_path, file_id, dataset_name):
+    try:
+        if os.path.exists(file_path):
+            print(f"📁 Membaca {dataset_name} dari lokal ({file_path})...")
+            return pd.read_csv(file_path)
+        else:
+            raise FileNotFoundError("File lokal tidak ditemukan.")
+    except Exception as e:
+        print(f"⚠️ Lokal gagal ({e}). Mengunduh {dataset_name} dari Google Drive...")
+        url = f"https://drive.google.com/uc?id={file_id}"
+        return _download_csv(url, save_path=file_path)
 
 def download_data():
-    """Download kedua dataset dari Google Drive."""
-    print("📥 Downloading datasets dari Google Drive...")
+    """Load dataset dari lokal (folder data/), fallback ke Google Drive jika gagal."""
+    print("📥 Menyiapkan datasets...")
 
-    # Dataset 1: Nilai TP1-TP9 (82 mahasiswa)
-    file_id = "1O9mTE8gC-rfqtYRobbO7TuQMd9ed_ZWl"
-    url = f"https://drive.google.com/uc?id={file_id}"
-    data = _download_csv(url)
+    tp_path = os.path.join(DATA_DIR, "data_tp.csv")
+    tmd_path = os.path.join(DATA_DIR, "data_tmd.csv")
+
+    # Dataset 1: Nilai TP1-TP9
+    data = load_data(tp_path, "1O9mTE8gC-rfqtYRobbO7TuQMd9ed_ZWl", "Dataset TP")
     data = data.fillna(0)
-    print(f"  ✅ Dataset TP: {len(data)} mahasiswa, kolom: {data.columns.tolist()}")
+    print(f"  ✅ Dataset TP siap: {len(data)} mahasiswa")
 
-    # Dataset 2: Nilai TMD (68 mahasiswa)
-    file_id2 = "1DkQnMT38dXL-Rz-B8Od6C5tXfLS0vsl8"
-    url2 = f"https://drive.google.com/uc?id={file_id2}"
-    data_tmd = _download_csv(url2)
+    # Dataset 2: Nilai TMD
+    data_tmd = load_data(tmd_path, "1DkQnMT38dXL-Rz-B8Od6C5tXfLS0vsl8", "Dataset TMD")
     data_tmd = data_tmd.fillna(0)
-    print(f"  ✅ Dataset TMD: {len(data_tmd)} mahasiswa, kolom: {data_tmd.columns.tolist()}")
+    print(f"  ✅ Dataset TMD siap: {len(data_tmd)} mahasiswa")
 
     return data, data_tmd
 
