@@ -351,7 +351,7 @@ def input_tp_values(key_prefix=""):
 # ============================================================
 # PAGE: Home
 # ============================================================
-def page_home():
+def page_home(models):
     # Header brutal
     st.markdown("""
     <div style="background:#000; color:#FFE500; padding:32px; margin-bottom:24px; border:4px solid #000; box-shadow:8px 8px 0 #FF3333;">
@@ -371,12 +371,12 @@ def page_home():
             <p><b>ALGO:</b> KMeans (k=2)<br><b>INPUT:</b> TP1–TP9</p>
         </div>""", unsafe_allow_html=True)
     with col2:
-        st.markdown("""<div class="brutal-card" style="box-shadow:6px 6px 0 #FFE500;">
+        st.markdown(f"""<div class="brutal-card" style="box-shadow:6px 6px 0 #FFE500;">
             <div class="brutal-tag">MODEL 02</div>
             <h3 style="font-size:22px; margin:8px 0;">REGRESI</h3>
             <p>Memprediksi nilai ujian akhir (TMD) berdasarkan performa tugas mingguan.</p>
             <hr/>
-            <p><b>ALGO:</b> Random Forest<br><b>R²:</b> 0.87</p>
+            <p><b>ALGO:</b> Random Forest<br><b>R²:</b> {models['regression_info']['r2_score']:.2f}</p>
         </div>""", unsafe_allow_html=True)
     with col3:
         st.markdown("""<div class="brutal-card" style="box-shadow:6px 6px 0 #FF3333;">
@@ -390,10 +390,10 @@ def page_home():
     st.markdown("---")
     st.markdown('<div class="brutal-tag">STATS DATASET</div>', unsafe_allow_html=True)
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("TOTAL MAHASISWA", "53")
+    m1.metric("TOTAL MAHASISWA", str(models["regression_info"]["data_points"]))
     m2.metric("FITUR INPUT", "9 TP")
     m3.metric("TARGET OUTPUT", "TMD")
-    m4.metric("ANOMALI TERDETEKSI", "6")
+    m4.metric("AKURASI (R²)", f"{models['regression_info']['r2_score'] * 100:.0f}%")
 
 
 # ============================================================
@@ -733,7 +733,7 @@ def main():
         """, unsafe_allow_html=True)
 
     if page == "— HOME":
-        page_home()
+        page_home(models)
     elif page == "01 / CLUSTERING":
         page_clustering(models)
     elif page == "02 / REGRESI":

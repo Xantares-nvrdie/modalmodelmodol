@@ -111,7 +111,7 @@ Konfigurasi tema visual Streamlit menggunakan gaya **Neo-Brutalism**:
 | Jumlah Cluster | k=2 (dipilih otomatis via Silhouette Score) |
 | Preprocessing | `StandardScaler` (z-score normalisasi) |
 | Fitur Input | TP1–TP9 + TMD |
-| Silhouette Score | 0.2942 |
+| Silhouette Score | 0.2963 |
 
 **Cara pemilihan k optimal:**
 Script mencoba nilai k dari 2 sampai 10, lalu memilih k dengan **Silhouette Score tertinggi**. Silhouette Score mengukur seberapa kohesif suatu cluster dan seberapa terpisah dari cluster lain (rentang: -1 s.d. 1, semakin tinggi semakin baik).
@@ -119,8 +119,8 @@ Script mencoba nilai k dari 2 sampai 10, lalu memilih k dengan **Silhouette Scor
 **Hasil Cluster:**
 | Cluster | Jumlah | Avg TP | Avg TMD | Profil |
 |---------|--------|--------|---------|--------|
-| 0 | 25 mhs | 69.5 | 102.7 | 🌟 High Performer |
-| 1 | 28 mhs | 21.7 | 34.4 | ⚠️ Perlu Perhatian |
+| 0 | 28 mhs | 75.7 | 110.1 | 🌟 High Performer |
+| 1 | 40 mhs | 27.1 | 50.5 | ⚠️ Perlu Perhatian |
 
 **Artifact tersimpan:**
 - `kmeans_model.joblib` — model untuk prediksi cluster mahasiswa baru
@@ -140,12 +140,12 @@ Script mencoba nilai k dari 2 sampai 10, lalu memilih k dengan **Silhouette Scor
 | random_state | 42 (reproducibility) |
 | Fitur Input | TP1–TP9 (9 fitur) |
 | Target Output | TMD (nilai ujian, skala 0–100+) |
-| Data Training | 53 mahasiswa (setelah merge TP + TMD) |
-| **R² Score** | **0.87** |
-| **MSE** | **344.73** |
+| Data Training | 68 mahasiswa (setelah merge, di-split 54 Train / 14 Test) |
+| **R² Score** | **0.80 (Test Set)** |
+| **MSE** | **553.39 (Test Set)** |
 
 > **Mengapa Random Forest, bukan Linear Regression?**
-> Linear Regression menghasilkan R² = 0.51 (hanya 51% variansi yang bisa dijelaskan). Random Forest mampu menangkap pola **non-linear** antar nilai TP, sehingga R² naik ke 0.87. `max_depth=5` sengaja dibatasi untuk mencegah overfitting pada dataset kecil (53 data).
+> Linear Regression menghasilkan R² yang sangat rendah pada dataset ini karena hubungannya sangat non-linear. Random Forest mampu menangkap pola **non-linear** antar nilai TP, sehingga R² mencapai 0.80 pada data Testing. `max_depth=5` sengaja dibatasi untuk mencegah overfitting.
 
 **Artifact tersimpan:**
 - `regression_model.joblib` — model untuk prediksi TMD dan residual anomali
@@ -219,4 +219,5 @@ Dataset Google Drive
 - **Reproducibility:** Semua model menggunakan `random_state=42` agar hasil training konsisten setiap kali dijalankan ulang.
 - **SSL Fix:** Script training menggunakan `certifi` untuk mengatasi masalah SSL certificate di macOS saat mengunduh dari Google Drive.
 - **Cache:** Streamlit men-cache model menggunakan `@st.cache_resource` sehingga model hanya di-load sekali saat pertama kali diakses, bukan setiap kali user berinteraksi.
-- **Data Merge:** Dataset TP (82 mahasiswa) dan TMD (68 mahasiswa) di-merge berdasarkan `Nama & NIM`, menghasilkan 53 mahasiswa yang memiliki kedua data lengkap.
+- **Data Merge:** Dataset TP dan TMD yang baru masing-masing berisi 68 mahasiswa dan di-merge dengan sempurna menghasilkan 68 data lengkap untuk ditraining.
+- **Notebook Eksperimen:** File notebook seperti `modalmodelmodol.ipynb` adalah file coretan eksperimen lama. File tersebut *sudah tidak diperlukan lagi* untuk menjalankan aplikasi ini secara *production*. Seluruh logika telah diintegrasikan secara rapi ke `train_models.py` dan `app.py`.

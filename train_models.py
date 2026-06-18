@@ -71,12 +71,16 @@ def download_data():
     tmd_path = os.path.join(DATA_DIR, "data_tmd.csv")
 
     # Dataset 1: Nilai TP1-TP9
-    data = load_data(tp_path, "1BQOhAQjQu4kGDQqoSUJMwwcv-4z6CoiB", "Dataset TP")
+    data = load_data(tp_path, "1_-JxGIRz9wC0jM_pQfRnGm2wbqIafGsA", "Dataset TP")
+    if "Nama" in data.columns and "Nama & NIM" not in data.columns:
+        data = data.rename(columns={"Nama": "Nama & NIM"})
     data = data.fillna(0)
     print(f"  ✅ Dataset TP siap: {len(data)} mahasiswa")
 
     # Dataset 2: Nilai TMD
-    data_tmd = load_data(tmd_path, "1_-JxGIRz9wC0jM_pQfRnGm2wbqIafGsA", "Dataset TMD")
+    data_tmd = load_data(tmd_path, "1BQOhAQjQu4kGDQqoSUJMwwcv-4z6CoiB", "Dataset TMD")
+    if "Nama" in data_tmd.columns and "Nama & NIM" not in data_tmd.columns:
+        data_tmd = data_tmd.rename(columns={"Nama": "Nama & NIM"})
     data_tmd = data_tmd.fillna(0)
     print(f"  ✅ Dataset TMD siap: {len(data_tmd)} mahasiswa")
 
