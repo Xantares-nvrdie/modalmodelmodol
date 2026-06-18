@@ -1,21 +1,21 @@
 {
-  "mse": 344.73,
-  "r2_score": 0.87,
+  "mse": 2205.67,
+  "r2_score": 0.04,
   "model_type": "RandomForestRegressor",
   "feature_importances": {
-    "TP1": 0.0936,
-    "TP2": 0.0896,
-    "TP3": 0.157,
-    "TP4": 0.089,
-    "TP5": 0.0569,
-    "TP6": 0.0985,
-    "TP7": 0.2362,
-    "TP8": 0.0274,
-    "TP9": 0.1518
+    "TP1": 0.0757,
+    "TP2": 0.0525,
+    "TP3": 0.0552,
+    "TP4": 0.117,
+    "TP5": 0.0218,
+    "TP6": 0.2171,
+    "TP7": 0.2638,
+    "TP8": 0.0432,
+    "TP9": 0.1537
   },
   "data_points": 53,
-  "residual_std": 12.6948,
-  "residual_mean": 13.6606,
+  "residual_std": 31.9357,
+  "residual_mean": 35.7562,
   "feature_stats": {
     "TP1": {
       "mean": 77.8868,

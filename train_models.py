@@ -22,6 +22,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, r2_score, silhouette_score
+from sklearn.model_selection import train_test_split
 
 RANDSEED = 42
 MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
@@ -70,12 +71,12 @@ def download_data():
     tmd_path = os.path.join(DATA_DIR, "data_tmd.csv")
 
     # Dataset 1: Nilai TP1-TP9
-    data = load_data(tp_path, "1O9mTE8gC-rfqtYRobbO7TuQMd9ed_ZWl", "Dataset TP")
+    data = load_data(tp_path, "1BQOhAQjQu4kGDQqoSUJMwwcv-4z6CoiB", "Dataset TP")
     data = data.fillna(0)
     print(f"  ✅ Dataset TP siap: {len(data)} mahasiswa")
 
     # Dataset 2: Nilai TMD
-    data_tmd = load_data(tmd_path, "1DkQnMT38dXL-Rz-B8Od6C5tXfLS0vsl8", "Dataset TMD")
+    data_tmd = load_data(tmd_path, "1_-JxGIRz9wC0jM_pQfRnGm2wbqIafGsA", "Dataset TMD")
     data_tmd = data_tmd.fillna(0)
     print(f"  ✅ Dataset TMD siap: {len(data_tmd)} mahasiswa")
 
@@ -155,25 +156,31 @@ def train_random_forest(data, data_tmd, fitur_tp):
     X_reg = data_regression[fitur_tp]
     y_reg = data_regression["TMD"]
 
+    # Pisahkan data Training (80%) dan Testing (20%)
+    X_train, X_test, y_train, y_test = train_test_split(X_reg, y_reg, test_size=0.2, random_state=RANDSEED)
+    print(f"  Data Training: {len(X_train)} | Data Testing: {len(X_test)}")
+
     # Train model (RandomForest untuk R² lebih tinggi dibanding LinearRegression)
     model = RandomForestRegressor(
         n_estimators=100, max_depth=5, random_state=RANDSEED
     )
-    model.fit(X_reg, y_reg)
+    model.fit(X_train, y_train)
 
-    # Evaluate
-    y_pred = model.predict(X_reg)
-    mse = mean_squared_error(y_reg, y_pred)
-    r2 = r2_score(y_reg, y_pred)
-    print(f"  MSE: {mse:.2f}")
-    print(f"  R² Score: {r2:.2f}")
+    # Evaluate menggunakan Data Testing
+    y_pred_test = model.predict(X_test)
+    mse = mean_squared_error(y_test, y_pred_test)
+    r2 = r2_score(y_test, y_pred_test)
+    print(f"  MSE (Test Set): {mse:.2f}")
+    print(f"  R² Score (Test Set): {r2:.2f}")
 
     # Simpan model
     joblib.dump(model, os.path.join(MODELS_DIR, "regression_model.joblib"))
 
     # Simpan info regresi (feature importances untuk RandomForest)
     importances = {fitur_tp[i]: float(f"{model.feature_importances_[i]:.4f}") for i in range(len(fitur_tp))}
-    residuals = np.abs(y_reg - y_pred)
+    
+    # Residuals dihitung dari Testing Set sebagai basis threshold anomali dunia nyata
+    residuals = np.abs(y_test - y_pred_test)
     
     # Hitung statistik populasi untuk Z-Score di UI
     fitur_anomali = fitur_tp + ["TMD"]
